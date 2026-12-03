@@ -1,4 +1,4 @@
-# 人物誌系列網站製作 Skill v0.1
+# 人物誌系列網站製作 Skill v0.2
 
 僅在 Owner 要製作或維護人物誌系列、餐飲診斷或同系列知識網站時使用；一般人物研究不必製作網站。遵循 [METHOD.md](../METHOD.md) 的證據、隱私及撤回原則；原 Issue、當前核准範圍及經查證的 runtime 才是正式權威。候選設計、研究紀錄、公開封存與部署權限分開。
 
@@ -7,6 +7,8 @@
 - 先讀 [網站維護入口](../README.md#人物誌公開網站維護接續)、[品牌基線](releases/2026-11-27-brand/README.md) 及 [計數規格](releases/2026-11-27-views/README.md)。品牌、計數封存僅供歷史參考，不可把當時內嵌資產的 Worker 當作現在部署來源。
 - 確認授權環境已有的版本固定字型原檔、授權、WOFF2 分片與子集腳本、共用 CSS、favicon、版型及部署資產，再決定需補哪些新內容。若 locator 不明，以現有授權歷史檢索精確搜尋識別詞 `people-and-ideas-public`，核對找回的原工作區，不猜路徑或重下載。原工作區內 `font-upstream-pinned/`、`brand-hotfix-20261127/`、`static-assets-migration-20261128/`、`sylvan-font-full-source.py`、`sylvan-font-coverage-delta.py` 已於本輪確認存在；使用前核對適用版本與實際內容。私人工作區完整路徑、資料及憑證不放進公開 Repo。
 - 新案例優先在獨立候選目錄重用必要且已授權的資產，不覆蓋既有文章，不重新建構整套設計，不以歷史資產重用繞過撤回或隱私限制。
+
+- 技術資產重用不等於設計與編輯重用。對照既有成功版本的實際 HTML、手機/桌面畫面、互動及編輯修訂，不只比對字型與 CSS。優先檢查 `sylvan-release-20261128-v07/` 內的 index.html、preview-375/1440.png、editorial-edits.json、verify-receipt.json、live-receipt.json；本輪已確認檔案存在並讀回本機驗收收據（375/1440px、字型、主題切換、分享、來源及舊錨點 PASS）。實際畫面與編輯內容須在下次製作時定向閱讀，不能用收據冒充已完成比較。以適用的設計成果為起點，不機械複製其他人物內容或不必要的功能。
 
 ## 2. 原始素材取得
 
@@ -22,15 +24,34 @@
 - 在真正 Chromium 渲染中驗證字型資源實際載入、字元覆蓋、實際使用字型（適用時 CDP CSS.getPlatformFontsForNode）、手機及桌面（既有參考 375/1440px）、深淺色、水平溢出、圖片與互動。目視檢查實際候選頁面；不能以程式碼存在代替畫面驗收。圖片及 favicon/OG 須檢查實際資產與對應 MIME；無法檢查的平台快取或真機標明未驗證。
 - 若隔離測試禁止 file:// 導航，且既有 Playwright 能力及授權允許，可用 set_content 驗證獨立 HTML 內容和互動。這不是本機檔案路徑授權的繞道；不能證明相對資產、正式路由、HTTP 標頭、分享預覽或部署正常。需要驗證這些項目時使用已授權的本機/正式 HTTP 路徑，不能放寬測試限制。
 
+### 設計與編輯驗收：保留閱讀價值
+
+- 對照 Sylvan v0.7 的章節黏附導覽、手動深淺色切換、系列配色及減法重構成果，逐項確認本案例是否需要、已重用或有意識省略，避免無意退化。章節短、內容簡單時不必硬加導覽；已有適用的手動主題切換應驗證實際操作。
+- 依 [METHOD.md](../METHOD.md) 的陌生讀者獨立可讀性：先讓讀者理解店家背景、核心問題及真實證據，再呈現診斷推論、適用限制與可做的改善。避免制式 AI 語句、過多卡片、裝飾和重複警語；保留必要脈絡、來源、不確定性，以及真正幫助理解的圖表或互動試算。計算假設、單位、輸入及結果須可理解，不把推論寫成店家已驗證事實。這是 Owner 的案例回饋轉成的工作方向，不是已證實對所有讀者有效的設計。
+- 對候選頁做手機閱讀與實際互動驗收；如原任務已要求獨立 Review，沿用同一任務/版本及現有 review gate，不重送未知請求、不把部署成功或 Owner 單次回饋當成審查通過。
+
 ## 4. 部署沿用 Static Assets 基線
 
 - 以 README 記載的 2026-11-28 asset-first 遷移及其原收據為基線，先核對正式 runtime；`run_worker_first: false`、HTML/圖片/字型/favicon/OG 等靜態資源由資產層供應，Worker 只處理必要動態路徑。不得以 11-27 內嵌資產 Worker 直接回滾或部署。
-- 瀏覽計數沿用既有 D1 與獨立 slug 定義；不重設既有資料、不讓計數失敗阻斷文章閱讀、不虛構數字。候選頁不發正式累加請求。保持既有安全、撤回、路由與資料契約。
+- 若維護既有帶計數的站點，沿用原 D1 與獨立 slug 定義；不重設既有資料、不讓計數失敗阻斷文章閱讀、不虛構數字。候選頁不發正式累加請求。獨立且不需要計數的知識站優先純 Static Assets，不無故新增 D1、動態 API 或 Worker 計數；保持既有安全、撤回、路由與資料契約。
 - 僅在有正式部署授權時，檢查當前配置/manifest/路由與回滾目標、既有文章與資產不退化、手機畫面、正確計數語意、計數失敗時核心閱讀仍可用；採可控的依賴失敗測試，不故意耗盡正式額度。撤回資料不放入靜態資產或可公開存取的舊版本；故障不能導致撤下內容重新曝光。架構或額度等重大改變才使用 [Home 部署架構檢查](https://github.com/guoyutw/lulumi-home/blob/main/skills/deploy-architecture-check/SKILL.md)。
 - 保存候選/發布/部署收據與版本，回報真正驗證的項目與 UNKNOWN，不將單純候選渲染當作正式上線。
+
+### 本機優先的交付路徑
+
+- 原始素材和候選成品已在授權 Windows 工作區時，先在同一環境建置、檢查及驗收，只回傳必要文字、版本、路徑、SHA-256、驗收結果和例外。若 Owner 已另行核准網站部署及該 URL 交付，使用現有本機 CLI 直接發布，由 Owner 開啟正式頁；不為交付而搬整個網站、截圖或字型到 ChatGPT，也不把 URL 代替未同意的檔案交付。
+- Wrangler 不在 PATH 時先定位並核對既有 CLI 版本及授權登入身分。本次報告使用既有 4.151.0；npm exec --offline 曾觸發安裝，不假設離線旗標保證不安裝。避免重裝、升級、重登入或改動全域 PATH；PowerShell 使用正確引號，Python 中文輸出適用時用 -X utf8。
+- 核對 manifest、正式 HTTP/MIME、必要資產 bytes/SHA、首頁/案例頁及不存在路由的預期結果。若一般 HTTP client 403，保留原結果、檢查是否為公開頁及預期的 client 差異；可在授權公開站用正常瀏覽器路徑驗證，不繞過驗證、登入、私有資源或安全限制。不同 UA 的結果不證明 403 根因；若頁面使用者實際受阻，仍是待解缺口。不要為了驗收再部署一次。
+- 上傳逾時先核對原目的地與成品，不盲重試。DOM.setFileInputFiles 明確 Not allowed 即停止該上傳路徑；只有另行核准且符合原任務的獨立交付才可採用。共用方法參考 [Home 工具使用效率](https://github.com/guoyutw/lulumi-home/blob/main/skills/tool-use-efficiency/SKILL.md) 的 Cross-environment artifact handoff。
 
 ## 5. 本次萃取的證據範圍
 
 - 來源：[餐飲診斷 001，Issue #3](https://github.com/guoyutw/threads-people-research/issues/3)，Owner 提供的 2026-12-03 操作報告。其報告指出 Drive 資料夾定位、原始 JPEG 取得、背景分頁恢復、歷史識別詞找回工作區及 set_content 內容/互動驗證成功。這些是原任務回報，非本 Skill 編輯者的重跑結果。
 - 本輪獨立讀回原工作區目錄與 2026-11-28 Static Assets 部署收據，確認前述資產/腳本存在及歷史遷移紀錄。並未檢驗全部字型 bytes 或執行舊腳本；新版字型子集、實際字型渲染、Windows 瀏覽器下載落地、正式餐飲診斷頁路由及發布仍未驗證。歷史遷移收據在當時 Worker 429 下確認核心頁可讀；正式 410 與計數恢復在該收據仍待核，不當成當前狀態。
 - 本 Skill 只沉澱方法，沒有重新下載字型、發布新案例或改動 Cloudflare。
+
+### 2026-12-04 補充：餐飲診斷室 001 已交付版本
+
+- 原任務仍為 Issue #3；本機 `restaurant-diagnosis-001-v03/deploy-foodlab-receipt.json` 已讀回：version `f74cd166-6c86-41a8-826b-8be756ddb4ba`，31/31 資產 SHA 相符、頁面 HTTP 200、未知路由 404、nonbrowser HTTP 403、owner_authorized=true、real_phone=not_tested。另讀回 wrangler.json，獨立 foodlab Worker、純 Static Assets、run_worker_first=false，無新增 D1/API binding。這是歷史部署收據，不是本輪重新實測 runtime；不含帳號 ID 或憑證。Owner 報告本輪成功以本機建置/部署、最小文字回傳及手機網址交付，未實體化成品。手機意見屬於後續 Owner 閱讀回饋，並不改寫原收據的真機未測狀態。
+- Owner 報告字型滿意、圖表/試算有價值，但整體太花、AI 味重，背景與核心問題不突出，Sylvan v0.7 的導覽/手動主題/配色/減法成果未完整沿用；不能因技術資產 PASS 即宣稱編輯驗收 PASS。既有 AGY R1 仍依原任務核對，本輪未讀其結果或重派，不記為通過。
+- 跨環境實體化造成對話撞上限的根因、Drive 逾時交付與分享對話全文恢復均未確認。4 MiB 輸出上限屬原任務報告，不當成所有工具或上下文的通用上限。未重做大型傳輸、未改權限、未重新部署、未改動原人物誌網站。
