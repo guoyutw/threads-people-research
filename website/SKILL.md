@@ -1,4 +1,4 @@
-# 人物誌系列網站製作 Skill v0.4
+# 人物誌系列網站製作 Skill v0.5
 
 僅在 Owner 要製作或維護人物誌系列、餐飲診斷或同系列知識網站時使用；一般人物研究不必製作網站。遵循 [METHOD.md](../METHOD.md) 的證據、隱私及撤回原則；原 Issue、當前核准範圍及經查證的 runtime 才是正式權威。候選設計、研究紀錄、公開封存與部署權限分開。
 
@@ -34,6 +34,13 @@
 - 先按實際字型角色計算缺字差集，核對既有同版本資產的 cmap、unicode-range、字重及來源 SHA；優先重用足夠覆蓋的最少分片，避免每次只補少量字卻重新解碼整個大型 WOFF2。記錄重用前後總 bytes、字型 bytes、請求數，並在可行時檢查實際頁面載入量；檔案集合膨脹不等於瀏覽器必定下載全部資產。按缺字、重用成本及實際需求選擇，不設無證據的通用大小上限。
 - 大型 WOFF2 子集化反覆停滯時，先保留有界 faulthandler 診斷與原 Job，核對輸入版本、執行環境及部分產物，停止相同參數的盲目重試。若需要新解法，優先核對同固定版本原始 TTF、已驗證的分片或獨立子集工具；TTF、HarfBuzz 等必須實際驗證後才可成為成功路徑，不能只因來源存在就宣稱修復。獨立候選測試，不更動正式字型或擅自安裝／升版。
 - 可跨作品重用的字型基線應包含固定版本原檔／授權、已驗證分片、每份 cmap 與 SHA、CSS 對應及可重跑子集腳本；新增文章只處理差集。完整驗收需同時涵蓋缺字、CSS unicode-range、Chromium 真正使用的字型、可接受的資產與載入量及來源一致性，不以功能測試 PASS 取代字型驗收。
+
+### 已驗證的品牌字型建置路徑（FoodLab v0.5）
+
+- 標題：優先使用已取得且核對版本/SHA/OFL 的官方原始 TTF，直接從本次標題與品牌文字的實際 Unicode 集合製成 WOFF2；不再預設對大型完整 WOFF2 做二次子集化。正文：以既有同版本、已驗證的小型 WOFF2 為來源，取 CSS unicode-range 與實際 cmap 交集，依 SHA 去重，選擇能覆蓋尚未分配字元的合適分片；小檔可直接重用 bytes，大檔依需要再裁切，產生只宣告實際分配字元的 CSS。勿將原始 TTF 或無關分片放入發布目錄。
+- 從所有候選頁面按實際 CSS 字型角色收集字元，另納入按鈕、主題切換、試算器、互動後文字及其他動態顯示字元。空白和明確允許的系統 Emoji 例外須記錄。每份產物讀回 cmap，驗證需求字元全集、字重/字型識別、CSS unicode-range、來源/輸出 SHA 與實際 Chromium 字型；不因內容改動而省略必要覆蓋檢查。
+- 原任務可重用定位：在既有網站工作區下的 `restaurant-diagnosis-001-v05/`，先讀 `optimize-v05-fonts.py`、`font-final-receipt.json`、`optimized-font-receipt.json`、`release-v05-verify-receipt.json`、`verify-release-v05.py`，使用 `font-sources/` 與已驗證原分片。歷史腳本固定輸入 public/、輸出 release-v05/ 且拒絕覆蓋既有 release；不得直接重跑於原成品。下次按新任務實際輸入、角色與路由適配至獨立候選目錄。原始標題字型為 [固定 upstream tree](https://github.com/max32002/swei-spring/tree/39c230c04db96a69326d286838713ca6e18038ff) 的 `CJK TC/SweiSpringSugarCJKtc-SemiBold.ttf`，成功收據記載 SHA-256 `edeeaba8fc99062d0ee59c57dbd5b173e17653f95b954641f7a239538901a763`；正文兩個歷史缺字來源為同固定版本 `t0/gf_103.woff2`，本機名 `t0-gf_103.woff2`，收據 SHA-256 `cc1633dc134bf044cb644d32a83993c6ac8ebac4709b85173cf808f9493eb340`。這些是重用 locator，實際使用前仍核對 bytes，不因有原檔就重新下載。
+- 該成功腳本以檔案大小排序的貪婪方式選正文分片，12,000 bytes 以下直接複用，較大分片才子集化；FontTools 使用 lazy TTFont、關閉 layout closure/hinting 並省略部分 layout/vertical tables。這些是此繁中橫排候選的實測設定，不是所有字型、文字系統、變體、直排或連字的通用規則；換用途須驗證必要 shaping/字重/渲染，不硬套 12,000 bytes 或此一字元集合。75 份字型資產不是已證明最佳請求數；未量測真實手機網路下載量，不宣稱已達全站效能最優。若現成流程已滿足需求，不為追求理論最佳而重新開字型工具研究。
 
 ### 設計與編輯驗收：保留閱讀價值
 
@@ -75,3 +82,8 @@
 - 原功能測試 Job `job-1796322218391-b2k836` 已完成 exit 0，375／1440px × 深／淺四組通過主題切換、sticky、試算、無水平溢出、無預設外部請求；另有候選原圖載入測試 PASS。收據明示 scope=functional browser check, font coverage checked separately、physical_phone=not_tested，不能推論正式頁或照片使用權通過。
 - `photo-use-status.json` 已讀回：6 張研究照片，候選按需載入原始網址、公開使用權 UNKNOWN、deploy_gate=HOLD。AGY 視覺分析原 Job `job-1796321820923-hv1m7a` exit 0，但本輪有界讀回遭截斷；逐張分析的 6/6 完整性依原任務回報及收據，非本輪重新逐張驗證。圖片年代、權利、店家當前營運與成效須分開。
 - 本輪只整理方法與核對原收據，未重跑 Job、未下載字型、未改候選 HTML、未做新版獨立成品 Review、未部署或重新核實正式 runtime。正式 v0.4 是交接回報，不是本輪查核的當前版本。
+
+### 2026-12-04 後續成功收據：FoodLab v0.5 字型修復
+
+- 前段的 WOFF2 逾時及缺字是較早歷史證據，已由此候選成功路徑接續，不是目前候選仍缺字的宣告。本輪讀回上述腳本與收據：`font-final-receipt.json` 記錄 23 個標題缺字由固定 TTF 產出、正文「苔、蹲」由 t0-gf_103.woff2 補齊；`optimized-font-receipt.json` 記錄標題 214、正文 857 個不同需求字元、missing 空字串，系統 Emoji 例外；標題 WOFF2 42,908 bytes，整站資產 5,798,405 → 1,459,924 bytes（減少約 74.8%），共 75 個字型檔。
+- `release-v05-verify-receipt.json` 記錄 passed=true、all_chinese_rendered_custom=true，375/1440px × 深/淺四組的實際自訂字型、主題切換、sticky、試算、無水平溢出及無預設外部請求均通過；6/6 按需遠端照片載入成功。這是原任務本機候選收據，不是本輪重跑、獨立審查或正式 runtime 驗證。第三方照片權利收據仍為 UNKNOWN、部署 gate HOLD；Owner 回報 R2 已派送，本輪未讀回其結果、不重派。未修改字型、候選頁或正式站，未驗證 HarfBuzz 或大型 WOFF2 逾時的精確根因。
