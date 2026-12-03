@@ -1,4 +1,4 @@
-# 人物誌系列網站製作 Skill v0.3
+# 人物誌系列網站製作 Skill v0.4
 
 僅在 Owner 要製作或維護人物誌系列、餐飲診斷或同系列知識網站時使用；一般人物研究不必製作網站。遵循 [METHOD.md](../METHOD.md) 的證據、隱私及撤回原則；原 Issue、當前核准範圍及經查證的 runtime 才是正式權威。候選設計、研究紀錄、公開封存與部署權限分開。
 
@@ -16,6 +16,11 @@
 - 格狀預覽可用來選照片，但不是原始素材交付。對儲存型 JPEG 等，確認 metadata 後使用 connector 支援的原始檔案 fetch（本次 ChatGPT 報告使用 download_raw_file=true、include_base64=false），取得實際可用的 materialized bytes；不要把整張圖的 Base64 放進上下文，不把縮圖假裝原圖。不同 actor 須核對自己的工具契約與授權。
 - 如需跨環境，使用 [Home 工具效率／Cross-environment artifact handoff](https://github.com/guoyutw/lulumi-home/blob/main/skills/tool-use-efficiency/SKILL.md) 的既有方法與完整性驗證。點擊下載不代表檔案落地；未找到實際檔案須標 UNKNOWN、先對帳，不盲目重下載。公開使用圖片前另核對來源、權利及授權範圍。
 
+### 第三方照片與視覺證據
+
+- 本機研究與公開使用分開。保留來源頁、拍攝／發布時間、檔案識別與授權狀態；下載成功、公開可見或 AI 可讀，不等於可轉載、改作、內嵌或 hotlink。使用權未確認時原圖留研究區，不進公開部署目錄，也不讓候選的按需載入繞過公開使用 HOLD；可保留合法的原始來源頁連結及有根據的文字觀察。確定公開用途與權利後才解開該 gate。
+- 優先在本機對選定照片做有限範圍的逐張分析，記錄客觀可見、診斷推論與不能確認事項；區分照片當時與今天現況，不從畫面斷言客流、成本、回訪、營運成效或未見部分。使用其他 Agent 時依 Home Tool Use Efficiency 的本機分析及有界回傳原則，勿把整批照片或冗長報告搬進主對話。
+
 ## 3. 系列品牌與渲染
 
 - 標題與品牌字：獅尾四季春加糖 Swei Spring Sugar CJK TC SemiBold 600；正文、引文與一般介面：宙黑體 ZevHeiTC-F Web。重用原先固定版本、同源 WOFF2 分片與 OFL 授權/NOTICE。
@@ -23,6 +28,12 @@
 - 先從候選內容取得實際需要的字元，核對原字型 cmap、現有分片及 unicode-range，再補缺少的字元；不要只複製 CSS 的 font-family 就宣稱套用成功。保留預期的特殊符號備援，其他缺字與替代字型明確記錄。
 - 在真正 Chromium 渲染中驗證字型資源實際載入、字元覆蓋、實際使用字型（適用時 CDP CSS.getPlatformFontsForNode）、手機及桌面（既有參考 375/1440px）、深淺色、水平溢出、圖片與互動。目視檢查實際候選頁面；不能以程式碼存在代替畫面驗收。圖片及 favicon/OG 須檢查實際資產與對應 MIME；無法檢查的平台快取或真機標明未驗證。
 - 若隔離測試禁止 file:// 導航，且既有 Playwright 能力及授權允許，可用 set_content 驗證獨立 HTML 內容和互動。這不是本機檔案路徑授權的繞道；不能證明相對資產、正式路由、HTTP 標頭、分享預覽或部署正常。需要驗證這些項目時使用已授權的本機/正式 HTTP 路徑，不能放寬測試限制。
+
+### 字型子集：覆蓋與成本一起驗收
+
+- 先按實際字型角色計算缺字差集，核對既有同版本資產的 cmap、unicode-range、字重及來源 SHA；優先重用足夠覆蓋的最少分片，避免每次只補少量字卻重新解碼整個大型 WOFF2。記錄重用前後總 bytes、字型 bytes、請求數，並在可行時檢查實際頁面載入量；檔案集合膨脹不等於瀏覽器必定下載全部資產。按缺字、重用成本及實際需求選擇，不設無證據的通用大小上限。
+- 大型 WOFF2 子集化反覆停滯時，先保留有界 faulthandler 診斷與原 Job，核對輸入版本、執行環境及部分產物，停止相同參數的盲目重試。若需要新解法，優先核對同固定版本原始 TTF、已驗證的分片或獨立子集工具；TTF、HarfBuzz 等必須實際驗證後才可成為成功路徑，不能只因來源存在就宣稱修復。獨立候選測試，不更動正式字型或擅自安裝／升版。
+- 可跨作品重用的字型基線應包含固定版本原檔／授權、已驗證分片、每份 cmap 與 SHA、CSS 對應及可重跑子集腳本；新增文章只處理差集。完整驗收需同時涵蓋缺字、CSS unicode-range、Chromium 真正使用的字型、可接受的資產與載入量及來源一致性，不以功能測試 PASS 取代字型驗收。
 
 ### 設計與編輯驗收：保留閱讀價值
 
@@ -56,3 +67,11 @@
 - 原任務仍為 Issue #3；本機 `restaurant-diagnosis-001-v03/deploy-foodlab-receipt.json` 已讀回：version `f74cd166-6c86-41a8-826b-8be756ddb4ba`，31/31 資產 SHA 相符、頁面 HTTP 200、未知路由 404、nonbrowser HTTP 403、owner_authorized=true、real_phone=not_tested。另讀回 wrangler.json，獨立 foodlab Worker、純 Static Assets、run_worker_first=false，無新增 D1/API binding。這是歷史部署收據，不是本輪重新實測 runtime；不含帳號 ID 或憑證。Owner 報告本輪成功以本機建置/部署、最小文字回傳及手機網址交付，未實體化成品。手機意見屬於後續 Owner 閱讀回饋，並不改寫原收據的真機未測狀態。
 - Owner 報告字型滿意、圖表/試算有價值，但整體太花、AI 味重，背景與核心問題不突出，Sylvan v0.7 的導覽/手動主題/配色/減法成果未完整沿用；不能因技術資產 PASS 即宣稱編輯驗收 PASS。既有 AGY R1 仍依原任務核對，本輪未讀其結果或重派，不記為通過。
 - 跨環境實體化造成對話撞上限的根因、Drive 逾時交付與分享對話全文恢復均未確認。4 MiB 輸出上限屬原任務報告，不當成所有工具或上下文的通用上限。未重做大型傳輸、未改權限、未重新部署、未改動原人物誌網站。
+
+### 2026-12-04 補充：FoodLab v0.5 候選的技術證據（Issue #3）
+
+- 原 Job `job-1796322145364-azfl7g` 已讀回 failed/timedOut=true，45 秒硬上限，faulthandler 顯示 FontTools subset → _prune_pre_subset → _reconstructGlyf → _decodeGlyph → _decodeCoordinates → _decodeInstructions → unpack255UShort；環境路徑顯示 Python 3.14。報告所述 7,453,156 bytes WOFF2 與 42,864 cmap 映射屬原任務資料。停滯位置已知，確切根因仍 UNKNOWN，不宣稱 FontTools、Python 或該檔本身有缺陷。
+- 原來源查詢 Job `job-1796322233722-hyhpyj` 已完成 exit 0：官方 [swei-spring 固定 Git tree](https://github.com/max32002/swei-spring/tree/39c230c04db96a69326d286838713ca6e18038ff) 中 `CJK TC/SweiSpringSugarCJKtc-SemiBold.ttf` 為 26,680,064 bytes，並列出 WOFF 12,353,044 bytes 及 WOFF2 7,453,156 bytes；只確認來源存在，尚未驗證 TTF bytes、子集執行或渲染。本輪讀回 `font-extra-receipt.json`：標題仍缺 23 字、正文缺「苔、蹲」；報告已定位正文來源 t0/gf_103.woff2，尚未實測補齊。原任務回報資產從約 1.31 MB 增至 5.79 MB，尚未重新量測。未將完整字型複製當成最佳化。
+- 原功能測試 Job `job-1796322218391-b2k836` 已完成 exit 0，375／1440px × 深／淺四組通過主題切換、sticky、試算、無水平溢出、無預設外部請求；另有候選原圖載入測試 PASS。收據明示 scope=functional browser check, font coverage checked separately、physical_phone=not_tested，不能推論正式頁或照片使用權通過。
+- `photo-use-status.json` 已讀回：6 張研究照片，候選按需載入原始網址、公開使用權 UNKNOWN、deploy_gate=HOLD。AGY 視覺分析原 Job `job-1796321820923-hv1m7a` exit 0，但本輪有界讀回遭截斷；逐張分析的 6/6 完整性依原任務回報及收據，非本輪重新逐張驗證。圖片年代、權利、店家當前營運與成效須分開。
+- 本輪只整理方法與核對原收據，未重跑 Job、未下載字型、未改候選 HTML、未做新版獨立成品 Review、未部署或重新核實正式 runtime。正式 v0.4 是交接回報，不是本輪查核的當前版本。
