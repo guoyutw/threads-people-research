@@ -35,6 +35,8 @@
 
 網站是獨立的作品典藏交付，不是進行人物研究的必要前提。維護或新增人物頁前，先核對正式 runtime 與以下架構遷移基線；發布由 Owner 決定。
 
+新增同系列網站、餐飲診斷或知識頁時，先讀 [網站製作 Skill v0.1](website/SKILL.md)：既有資產重用、品牌字型、原始素材、渲染驗收與 Static Assets 接續。僅做研究時不必載入。
+
 ### Static Assets 架構遷移基線（2026-11-28）
 
 - 正式域名與既有文章不變。Cloudflare Worker `people-and-ideas-public` 於 2026-11-28 遷移至 asset-first Static Assets（`run_worker_first: false`）；HTML、字型、favicon、OG、robots、sitemap 由靜態層供應，既有計數 API 使用 Worker 與原 D1 `PAGE_VIEWS`，撤下路由仍採 fail-closed。不得以舊版內嵌資產 Worker 作為新部署基線或直接回滾。
